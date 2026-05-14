@@ -1,0 +1,32 @@
+volumes:
+  certs:
+    external: true
+  misptidata:
+    driver: local
+
+services:
+  agent:
+    build:
+      context: .
+      args:
+        ELASTIC_VERSION: ${STACK_VERSION}
+    container_name: agent
+    restart: unless-stopped
+    volumes:
+      - certs:/certs
+    user: root
+    environment:
+      # Fleet enrollment configuration
+      - FLEET_ENROLL=1
+      - FLEET_URL=${FLEET_SERVER_URL}:${FLEET_SERVER_PORT}/
+      - FLEET_ENROLLMENT_TOKEN=${FLEET_ENROLLMENT_TOKEN}
+      - FLEET_INSECURE=1
+      - CERTIFICATE_AUTHORITIES=/certs/ca/ca.crt
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "elastic-agent status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s

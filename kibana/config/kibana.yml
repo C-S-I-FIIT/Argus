@@ -1,0 +1,84 @@
+xpack.fleet.agents.fleet_server.hosts: ["${FLEET_SERVER}:${FLEET_SERVER_PORT}/"]
+xpack.fleet.outputs:
+  - id: fleet-default-output
+    name: default
+    type: elasticsearch
+    hosts: ["${ELASTIC_SERVER}:${ELASTIC_PORT}/"]
+    is_default: true
+    is_default_monitoring: true
+    # certificate_authorities: ["/certs/ca/ca.crt"] use only when running in one docker machine
+    # this certificate have to be changed based on deployment after the keys are generated run command in readme and paste the content of certificate here
+    ssl:
+      certificate_authorities: ["/certs/ca/ca.crt"]
+    config:
+      bulk_max_size: 50
+      worker: 1
+      queue.mem.events: 4100
+      queue.mem.flush.min_events: 2050
+      queue.mem.flush.timeout: 1s
+      compression_level: 1
+      connection_idle_timeout: 60
+    preset: latency
+
+xpack.encryptedSavedObjects.encryptionKey: ${SAVED_OBJECT_ENCRYPTION_KEY}
+xpack.reporting.encryptionKey: ${REPORTING_ENCRYPTIONKEY}
+xpack.security.encryptionKey: ${SECURITY_ENCRYPTIONKEY}
+
+server.host: "0.0.0.0"
+# telemetry.enabled: "true"
+
+xpack.fleet.packages:
+  - name: fleet_server
+    version: latest
+  - name: system
+    version: latest
+  - name: elastic_agent
+    version: latest
+  - name: sysmon_linux
+    version: latest
+  - name: windows
+    version: latest
+  - name: misp
+    version: latest
+
+xpack.fleet.agentPolicies:
+  - name: Fleet_Server_Policy_Argus
+    id: fleet_server_policy_argus
+    namespace: default
+    package_policies:
+      - name: fleet_server-argus
+        package:
+          name: fleet_server
+      - name: elastic_agent_argus
+        package:
+          name: elastic_agent
+
+  - name: Windows_Argus_Policy
+    id: windows_policy_argus
+    namespace: default
+    package_policies:
+      - name: windows_argus
+        package:
+          name: windows
+      - name: system_windows_argus
+        package:
+          name: system
+
+  - name: Linux_Argus_Policy
+    id: linux_policy_argus
+    namespace: default
+    package_policies:
+      - name: sysmon_linux_argus
+        package:
+          name: sysmon_linux
+      - name: system_linux_argus
+        package:
+          name: system
+
+  - name: Threat_Inteligence_Argus_Policy
+    id: threat_inteligence_argus_policy
+    namespace: default
+    package_policies:
+      - name: ti_argus_misp
+        package:
+          name: misp
